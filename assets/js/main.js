@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TYKGR · 涂优库 — Motion & interaction layer
+   TUYOUKU · 涂优库 — Motion & interaction layer
    Vanilla JS, no dependencies. Every motion respects prefers-reduced-motion.
    ========================================================================== */
 (function () {
@@ -46,6 +46,13 @@
       });
     }, { threshold: [0, 0.05, 0.2], rootMargin: '0px 0px -4% 0px' });
     revealEls.forEach(function (el) { revealIO.observe(el); });
+    // Fallback: some embedded WebViews never fire the observer; reveal in-viewport elements shortly after setup.
+    setTimeout(function () {
+      revealEls.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) markIn(el);
+      });
+    }, 1200);
   } else {
     revealEls.forEach(markIn);
   }
@@ -258,6 +265,27 @@
       });
       if (fine) b.addEventListener('mouseenter', function () { activate(i); });
     });
+  });
+
+  /* ------------------------------------------------------------------
+     8b. Hero milestone timeline (home)
+  ------------------------------------------------------------------ */
+  $$('[data-hero-tl]').forEach(function (tl) {
+    var nodes = $$('[data-htl-node]', tl);
+    var panels = $$('[data-htl-panel]', tl);
+    var prev = $('[data-htl-prev]', tl);
+    var next = $('[data-htl-next]', tl);
+    var idx = 0;
+    function activate(n) {
+      idx = (n + nodes.length) % nodes.length;
+      nodes.forEach(function (b, i2) { b.classList.toggle('is-active', i2 === idx); });
+      panels.forEach(function (p, i2) { p.classList.toggle('is-active', i2 === idx); });
+    }
+    nodes.forEach(function (b, i2) {
+      b.addEventListener('click', function () { activate(i2); });
+    });
+    if (prev) prev.addEventListener('click', function () { activate(idx - 1); });
+    if (next) next.addEventListener('click', function () { activate(idx + 1); });
   });
 
   /* ------------------------------------------------------------------
@@ -523,4 +551,70 @@
       el.addEventListener('pointerleave', function () { el.style.transform = ''; });
     });
   }
+
+  /* ------------------------------------------------------------------
+     14. Site search
+  ------------------------------------------------------------------ */
+  (function () {
+    var overlay = document.getElementById('searchOverlay');
+    if (!overlay) return;
+    var input = document.getElementById('searchInput');
+    var results = document.getElementById('searchResults');
+    var openBtn = document.querySelector('[data-search-open]');
+    var closeBtn = overlay.querySelector('[data-search-close]');
+    var indexEl = document.getElementById('searchIndex');
+    var idx = [];
+    try { idx = JSON.parse(indexEl ? indexEl.textContent : '[]'); } catch (e) { idx = []; }
+    var isEn = document.documentElement.lang === 'en';
+    var MSG = {
+      empty: isEn ? 'No results. Try another keyword, e.g. "UV", "plating", "thinner".'
+                  : '未找到相关结果，换个关键词试试，例如“UV”“电镀”“稀释剂”。',
+      hint: isEn ? 'Type a keyword to search products, applications, solutions and articles.'
+                 : '输入关键词，搜索产品、应用场景、工艺方案与文章洞察。'
+    };
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function render(q) {
+      q = (q || '').trim().toLowerCase();
+      if (!q) { results.innerHTML = '<div class="search-hint">' + MSG.hint + '</div>'; return; }
+      var hits = idx.filter(function (it) {
+        return (it.n + ' ' + it.d).toLowerCase().indexOf(q) > -1;
+      });
+      if (!hits.length) { results.innerHTML = '<div class="search-empty">' + MSG.empty + '</div>'; return; }
+      var groups = {};
+      hits.forEach(function (it) { (groups[it.g] = groups[it.g] || []).push(it); });
+      var html = '';
+      Object.keys(groups).forEach(function (g) {
+        html += '<div class="search-group-label">' + esc(g) + '</div>';
+        groups[g].forEach(function (it) {
+          html += '<a class="search-item" href="' + esc(it.u) + '"><h4>' + esc(it.n) + '</h4>' +
+                  (it.d ? '<p>' + esc(it.d) + '</p>' : '') + '</a>';
+        });
+      });
+      results.innerHTML = html;
+    }
+    function close() {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    function open() {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      render('');
+      setTimeout(function () { input.focus(); }, 120);
+    }
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    input.addEventListener('input', function () { render(input.value); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlay.classList.contains('is-open')) { close(); input.blur(); }
+    });
+  })();
 })();
