@@ -268,6 +268,25 @@
   });
 
   /* ------------------------------------------------------------------
+     8c. News / insights tabs
+  ------------------------------------------------------------------ */
+  $$('[data-news-tabs]').forEach(function (box) {
+    var btns = $$('.news-btn', box);
+    var panels = $$('[data-news-panel]', box);
+    function activate(i) {
+      btns.forEach(function (b, idx) {
+        var on = idx === i;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      panels.forEach(function (p, idx) { p.classList.toggle('is-active', idx === i); });
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { activate(i); });
+    });
+  });
+
+  /* ------------------------------------------------------------------
      8b. Hero milestone timeline (home)
   ------------------------------------------------------------------ */
   $$('[data-hero-tl]').forEach(function (tl) {
@@ -616,5 +635,90 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && overlay.classList.contains('is-open')) { close(); input.blur(); }
     });
+  })();
+  /* ------------------------------------------------------------------
+     15. About film — muted autoplay with sound toggle, fullscreen, progress
+  ------------------------------------------------------------------ */
+  (function () {
+    var media = document.querySelector('[data-film]');
+    if (!media) return;
+    var v = media.querySelector('.film-video');
+    if (!v) return;
+    var btnPlay = media.querySelector('[data-film-play]');
+    var btnSound = media.querySelector('[data-film-sound]');
+    var btnFull = media.querySelector('[data-film-full]');
+    var bar = media.querySelector('[data-film-bar]');
+    var fill = bar ? bar.querySelector('i') : null;
+    var userPaused = false;
+
+    function sync() {
+      var paused = v.paused;
+      media.classList.toggle('is-paused', paused);
+      if (btnPlay) btnPlay.setAttribute('aria-pressed', paused ? 'false' : 'true');
+    }
+    function play() {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { sync(); });
+    }
+    function toggle() {
+      if (v.paused) { userPaused = false; play(); }
+      else { userPaused = true; v.pause(); }
+    }
+
+    if (reduced) { userPaused = true; v.pause(); } else { play(); }
+    sync();
+    v.addEventListener('play', sync);
+    v.addEventListener('pause', sync);
+    v.addEventListener('ended', function () { userPaused = true; sync(); });
+
+    if (btnPlay) btnPlay.addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+
+    if (btnSound) {
+      btnSound.addEventListener('click', function () {
+        var turningOn = v.muted;
+        v.muted = !turningOn;
+        if (turningOn) { v.volume = 1; v.loop = false; }
+        else { v.loop = true; }
+        media.classList.toggle('is-sound', turningOn);
+        btnSound.setAttribute('aria-pressed', turningOn ? 'true' : 'false');
+        var lbl = btnSound.querySelector('[data-film-sound-label]');
+        if (lbl) lbl.textContent = turningOn ? btnSound.getAttribute('data-off') : btnSound.getAttribute('data-on');
+        if (turningOn && v.paused) { userPaused = false; play(); }
+      });
+    }
+
+    function progress() {
+      if (!fill) return;
+      var d = v.duration;
+      if (d && isFinite(d)) fill.style.width = (v.currentTime / d * 100).toFixed(2) + '%';
+    }
+    v.addEventListener('timeupdate', progress);
+    v.addEventListener('loadedmetadata', progress);
+    if (bar) bar.addEventListener('click', function (e) {
+      var d = v.duration;
+      if (!d || !isFinite(d)) return;
+      var r = bar.getBoundingClientRect();
+      var ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      v.currentTime = ratio * d;
+      progress();
+    });
+
+    /* 影片始终播放：滚动离开视口也不暂停、不打断，只有用户主动点击才暂停 */
+
+    if (btnFull) {
+      btnFull.addEventListener('click', function () {
+        if (document.fullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          return;
+        }
+        if (media.requestFullscreen) media.requestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      });
+      document.addEventListener('fullscreenchange', function () {
+        var on = document.fullscreenElement === media;
+        btnFull.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
   })();
 })();
