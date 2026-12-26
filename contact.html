@@ -132,7 +132,28 @@
     <div class="form-card" data-reveal="up" data-delay="1">
       <span class="mono">Inquiry · 选型与报价</span>
       <h2>留下需求，<br>我们尽快回复。</h2>
-      <div class="form-frame"><iframe src="https://my.feishu.cn/share/base/form/shrcnB7ykIpjHPMRml1q9AUs3qh" title="涂优库官网咨询" loading="eager"></iframe></div><p class="form-note">表单由飞书承载，提交后技术与销售团队将尽快与你联系；你的信息仅用于本次咨询。</p>
+      
+      <form data-contact-form data-w3f="[&quot;ef9704f9-06a3-4107-8923-3b6f7cba9f9d&quot;, &quot;d1b8d731-3a2c-46a1-81d7-d6482e194df4&quot;]" data-email="3079057843@qq.com" method="post" action="#">
+        <div class="field-row">
+          <div class="field"><label for="cf-name">您的称呼 <span>Required</span></label><input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="怎么称呼您"></div>
+          <div class="field"><label for="cf-company">公司 / 机构 <span>Optional</span></label><input id="cf-company" name="company" type="text" autocomplete="organization" placeholder="公司或机构名称"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="cf-phone">电话 / 微信 <span>Required</span></label><input id="cf-phone" name="phone" type="text" required autocomplete="tel" placeholder="手机号或微信号"></div>
+          <div class="field"><label for="cf-topic">需求方向 <span>Product</span></label><select id="cf-topic" name="topic"><option>7G UV 固化型涂料</option><option>6G 热固化型涂料</option><option>T-60 油转水接枝溶液</option><option>大数据自读色水性汽车漆</option><option>环保不燃稀释剂 / 洗枪水</option><option>其他合作</option></select></div>
+        </div>
+        <div class="field"><label for="cf-need">需求描述 <span>Required</span></label><textarea id="cf-need" name="need" rows="4" required placeholder="例如：ABS 化妆品瓶真空电镀后罩光，关注附着力与耐刮，希望获取 7G UV 样品与施工资料。"></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="cf-gotcha">请勿填写</label><input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-ink btn-lg" type="submit">提交需求 <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        <p class="form-error" role="alert" aria-live="polite"></p>
+        <p class="form-note">带 * 为必填项。提交后由技术与销售团队跟进，你的信息仅用于本次咨询。</p>
+      </form>
+      <div class="form-success" aria-hidden="true" role="status">
+        <span class="ok"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></span>
+        <h3 data-success-name>已记录你的需求。</h3>
+        <p data-success-body>感谢你的信任，技术团队会尽快与你联系。</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-form-again>再填一份</button>
+      </div>
     </div>
   </div>
   <div class="wrap" style="margin-top:clamp(28px,3.4vw,48px)">

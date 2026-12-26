@@ -132,7 +132,28 @@
     <div class="form-card" data-reveal="up" data-delay="1">
       <span class="mono">Inquiry · Selection & quotation</span>
       <h2>Tell us what you need,<br>we will reply shortly.</h2>
-      <div class="form-frame"><iframe src="https://my.feishu.cn/share/base/form/shrcnB7ykIpjHPMRml1q9AUs3qh" title="TUYOUKU Website Enquiry" loading="eager"></iframe></div><p class="form-note">This enquiry form is hosted by Feishu. Our technical and sales team will follow up shortly; your details are used only for this enquiry.</p>
+      
+      <form data-contact-form data-w3f="[&quot;ef9704f9-06a3-4107-8923-3b6f7cba9f9d&quot;, &quot;d1b8d731-3a2c-46a1-81d7-d6482e194df4&quot;]" data-email="3079057843@qq.com" method="post" action="#">
+        <div class="field-row">
+          <div class="field"><label for="cf-name">Your name <span>Required</span></label><input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="How should we address you?"></div>
+          <div class="field"><label for="cf-company">Company / organisation <span>Optional</span></label><input id="cf-company" name="company" type="text" autocomplete="organization" placeholder="Company or organisation name"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="cf-phone">Phone / WeChat <span>Required</span></label><input id="cf-phone" name="phone" type="text" required autocomplete="tel" placeholder="Mobile or WeChat ID"></div>
+          <div class="field"><label for="cf-topic">Product of interest <span>Product</span></label><select id="cf-topic" name="topic"><option>7G UV-Curable Varnish</option><option>6G Thermal-Curing Varnish</option><option>T-60 Oil-to-Water Grafting Solution</option><option>Big-Data Self-Matching Water-Based Car Paint</option><option>Eco Non-Flammable Thinner / Gun Wash</option><option>Other cooperation</option></select></div>
+        </div>
+        <div class="field"><label for="cf-need">Requirement <span>Required</span></label><textarea id="cf-need" name="need" rows="4" required placeholder="e.g. ABS cosmetic bottle, gloss topcoat after vacuum plating; adhesion and scratch resistance matter; I would like 7G UV samples and application data."></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="cf-gotcha">Leave this field empty</label><input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-ink btn-lg" type="submit">Send enquiry <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        <p class="form-error" role="alert" aria-live="polite"></p>
+        <p class="form-note">Fields marked * are required. Our technical and sales team will follow up; your details are used only for this enquiry.</p>
+      </form>
+      <div class="form-success" aria-hidden="true" role="status">
+        <span class="ok"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></span>
+        <h3 data-success-name>Your enquiry has been recorded.</h3>
+        <p data-success-body>Thank you — our technical team will contact you shortly.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-form-again>Send another</button>
+      </div>
     </div>
   </div>
   <div class="wrap" style="margin-top:clamp(28px,3.4vw,48px)">

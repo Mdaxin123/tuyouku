@@ -500,6 +500,53 @@
       function msgOf(s) { return s.replace('{mail}', mailAddr); }
       setError('');
 
+      /* mode W — Web3Forms 浏览器端直连：一个密钥投递一个后台绑定收件箱，多个密钥并行双发 */
+      var w3fKeys = [];
+      try { w3fKeys = JSON.parse(form.dataset.w3f || '[]'); } catch (e) { w3fKeys = []; }
+      if (w3fKeys.length) {
+        busy(true);
+        var message = [
+          MSG.fName + (data.name || MSG.fBlank),
+          MSG.fCompany + (data.company || MSG.fBlank),
+          MSG.fPhone + (data.phone || MSG.fBlank),
+          MSG.fTopic + (data.topic || MSG.fBlank),
+          '',
+          MSG.fNeed,
+          data.need || ''
+        ].join('\n');
+        var base = {
+          name: data.name || '',
+          company: data.company || '',
+          phone: data.phone || '',
+          topic: data.topic || '',
+          need: data.need || '',
+          page: data.page,
+          sentAt: data.sentAt
+        };
+        var w3fTasks = w3fKeys.map(function (key) {
+          return fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(Object.assign({
+              access_key: key,
+              subject: MSG.mailSubject + (data.topic || MSG.visitor),
+              message: message
+            }, base))
+          }).then(function (res) { return res.ok; });
+        });
+        Promise.all(w3fTasks).then(function (results) {
+          if (results.some(Boolean)) {
+            form.reset();
+            showFormSuccess(form, withName(name, MSG.ok), MSG.okBody);
+          } else {
+            setError(msgOf(MSG.phone));
+          }
+        }).catch(function () {
+          setError(msgOf(MSG.phone));
+        }).then(function () { busy(false); });
+        return;
+      }
+
       /* mode A — real endpoint (Formspree / own API / bot relay) */
       if (endpoint) {
         busy(true);
